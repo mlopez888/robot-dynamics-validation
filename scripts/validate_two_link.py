@@ -40,6 +40,10 @@ def comparison(exe):
     print("comparison: case,method,max_angle_error_rad,max_speed_error_rad_s")
     for name, p, initial in CASES:
         reference = list(trajectory(p, initial, 1.0, 2000))
+        finer_final = list(trajectory(p, initial, 1.0, 4000))[-1]
+        ref_angle, ref_speed = errors(reference[-1], finer_final)
+        print(f"reference_refinement,{name},{ref_angle:.9e},{ref_speed:.9e}")
+        assert ref_angle < 1e-8 and ref_speed < 1e-8
         for method in ("euler", "rk4"):
             rows = cpp(exe, p, initial, method, 1.0, 200)
             pairs = [errors(row[1:], reference[i*10]) for i, row in enumerate(rows)]
