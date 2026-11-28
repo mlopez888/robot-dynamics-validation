@@ -1,6 +1,6 @@
 # Milestone 4 calibration contract
 
-Only the relative-joint viscous coefficients `b1` and `b2` are fitted. Each has units kg·m²/s and a closed bound `0 <= b <= 0.5`. All other physical parameters and each motion's initial state are fixed to `data/calibration/manifest.json`. Angles are unwrapped, with the conventions in [two-link model](two-link-model.md). The observations are synthetic outputs of the independent Python mechanics reference, **not measured robot data**.
+Only the viscous coefficients `b1` at the shoulder coordinate and `b2` at the relative elbow coordinate are fitted. Each has units kg·m²/s and a closed bound `0 <= b <= 0.5`. All other physical parameters and each motion's initial state are fixed to `data/calibration/manifest.json`. Angles are unwrapped, with the conventions in [two-link model](two-link-model.md). The observations are synthetic outputs of the independent Python mechanics reference, **not measured robot data**.
 
 The split is fixed before fitting: `shoulder_release` and `opposed_velocity` are training motions; `elbow_release` and `mixed_motion` are held out. The held-out CSV files may be used only after the optimizer has returned its parameters. No held-out error, state, or gradient enters the training objective or parameter selection.
 
