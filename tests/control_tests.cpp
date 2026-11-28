@@ -1,10 +1,15 @@
 #include "rdvl/control.hpp"
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 
 void near(double a,double b,const char* why) {
   if (std::abs(a-b)>1e-12) throw std::runtime_error(why);
+}
+template<class F> void rejects(F f) {
+  try { f(); } catch (const std::invalid_argument&) { return; }
+  throw std::runtime_error("expected invalid_argument");
 }
 int main() {
   try {
@@ -46,6 +51,29 @@ int main() {
     const auto rk=rdvl::controlled_step(model,gains,target,rest,0,.01,rdvl::Integrator::RK4);
     if (!(rk.q1_rad > 0 && rk.q1_rad < euler.q1_rad))
       throw std::runtime_error("RK4 stage control behavior");
+    const auto unwrap=rdvl::pd_torque({1,0,0,0,100,0},{7,0,0,0},{0,0,0,0});
+    near(unwrap.tau1_nm,-7,"continuous unwrapped error");
+    const rdvl::SineReference moving{0,0,.1,0,2};
+    const rdvl::PDGains position_only{10,0,0,0,100,0};
+    const auto start_e=rdvl::controlled_step(model,position_only,moving,rest,0,.1,
+                                             rdvl::Integrator::SemiImplicitEuler);
+    const auto start_r=rdvl::controlled_step(model,position_only,moving,rest,0,.1,
+                                             rdvl::Integrator::RK4);
+    near(start_e.q1_rad,0,"Euler uses start-time reference");
+    if (!(start_r.q1_rad>0 && start_r.w1_rad_s>0))
+      throw std::runtime_error("RK4 reevaluates reference at stage times");
+    rejects([&]{ rdvl::control_reference({0,0,0,0,-1},0); });
+    rejects([&]{ rdvl::control_reference(moving,-.1); });
+    rejects([&]{ rdvl::control_reference(moving,std::numeric_limits<double>::infinity()); });
+    rejects([&]{ rdvl::pd_torque({-1,0,0,0,1,1},rest,at0); });
+    rejects([&]{ rdvl::pd_torque({1,1,1,1,-1,1},rest,at0); });
+    rejects([&]{ rdvl::pd_torque(gains,{NAN,0,0,0},at0); });
+    rejects([&]{ rdvl::controlled_acceleration(model,rest,{NAN,0}); });
+    rejects([&]{ rdvl::controlled_step(model,gains,constant,rest,0,0,rdvl::Integrator::RK4); });
+    rejects([&]{ rdvl::controlled_step(model,gains,constant,rest,0,.1,
+                                      static_cast<rdvl::Integrator>(99)); });
+    auto bad_model=model; bad_model.mass1_kg=0;
+    rejects([&]{ rdvl::controlled_step(bad_model,gains,constant,rest,0,.1,rdvl::Integrator::RK4); });
     std::cout << "control_tests passed\n";
   } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }
