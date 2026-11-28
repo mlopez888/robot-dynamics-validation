@@ -137,3 +137,78 @@ def metrics(executable, manifest, motions, b1, b2):
     speed = [x for row in values for x in row[2:]]
     return (math.sqrt(sum(x*x for x in angle)/len(angle)),
             math.sqrt(sum(x*x for x in speed)/len(speed)))
+
+
+def training_objective(executable, manifest, motions, b1, b2):
+    if not motions or any(motion.split != "training" for motion in motions):
+        raise ValueError("objective accepts training motions only")
+    squares = []
+    for motion in motions:
+        predicted = predict(executable, manifest, motion, b1, b2)
+        for row in residuals(predicted, motion.rows):
+            squares.extend((row[0]**2, row[1]**2,
+                            (0.1*row[2])**2, (0.1*row[3])**2))
+    return sum(squares) / len(squares)
+
+
+def golden_minimum(function, lower, upper, iterations=32):
+    if not math.isfinite(lower) or not math.isfinite(upper) or lower >= upper:
+        raise ValueError("invalid optimization interval")
+    ratio = (math.sqrt(5)-1)/2
+    left, right = lower, upper
+    x = right-ratio*(right-left)
+    y = left+ratio*(right-left)
+    fx, fy = function(x), function(y)
+    for _ in range(iterations):
+        if fx <= fy:
+            right, y, fy = y, x, fx
+            x = right-ratio*(right-left)
+            fx = function(x)
+        else:
+            left, x, fx = x, y, fy
+            y = left+ratio*(right-left)
+            fy = function(y)
+    candidates = ((lower,function(lower)), (upper,function(upper)),
+                  (x,fx), (y,fy))
+    return min(candidates, key=lambda pair: (pair[1],pair[0]))[0]
+
+
+def fit(executable, manifest, training):
+    if not training or any(m.split != "training" for m in training):
+        raise ValueError("fit accepts training motions only")
+    lower, upper = manifest["bounds"]["lower"], manifest["bounds"]["upper"]
+    b1, b2 = 0.25, 0.25
+    for _ in range(6):
+        b1 = golden_minimum(lambda v: training_objective(executable,manifest,training,v,b2),lower,upper)
+        b2 = golden_minimum(lambda v: training_objective(executable,manifest,training,b1,v),lower,upper)
+    # Refine the correlated two-parameter valley using a bounded, deterministic
+    # finite-difference Newton step. Every candidate is scored on training only.
+    h = 0.001
+    objective = lambda x,y: training_objective(executable,manifest,training,x,y)
+    for _ in range(5):
+        if not (lower+h <= b1 <= upper-h and lower+h <= b2 <= upper-h):
+            break
+        f = objective(b1,b2)
+        xp,xm = objective(b1+h,b2),objective(b1-h,b2)
+        yp,ym = objective(b1,b2+h),objective(b1,b2-h)
+        xypp, xypm = objective(b1+h,b2+h),objective(b1+h,b2-h)
+        xymp, xymm = objective(b1-h,b2+h),objective(b1-h,b2-h)
+        gx,gy = (xp-xm)/(2*h),(yp-ym)/(2*h)
+        hxx,hyy = (xp-2*f+xm)/(h*h),(yp-2*f+ym)/(h*h)
+        hxy = (xypp-xypm-xymp+xymm)/(4*h*h)
+        determinant = hxx*hyy-hxy*hxy
+        if determinant <= 0 or not math.isfinite(determinant):
+            break
+        dx = -(hyy*gx-hxy*gy)/determinant
+        dy = -(-hxy*gx+hxx*gy)/determinant
+        improved = False
+        for scale in (1,0.5,0.25,0.125,0.0625):
+            x = min(upper,max(lower,b1+scale*dx))
+            y = min(upper,max(lower,b2+scale*dy))
+            if objective(x,y) < f:
+                b1,b2 = x,y
+                improved = True
+                break
+        if not improved:
+            break
+    return b1, b2, training_objective(executable,manifest,training,b1,b2)
