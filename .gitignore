@@ -4,4 +4,5 @@ build-release/
 .repo/
 trajectory.csv
 two_link_trajectory.csv
+controlled_trajectory.csv
 __pycache__/
