@@ -22,3 +22,15 @@ The experiment script calls the CLI for limits `(100,100) N·m` and `(0.5,0.3) N
 | Final `|e2|` (rad) | 0.0012153676651400214 | 0.02580254681093147 |
 
 The generous-limit run never reaches its limits, while the tight-limit run spends every reported row at the joint 1 limit and about 14.7% at the joint 2 limit. Overall angle RMSE is lower with generous limits, although the tight-limit run has a smaller *single final* shoulder error; that final sample alone does not describe tracking over two seconds. These are simulated tracking results for one gain/reference choice, not a stability or optimal-control guarantee.
+
+## CPU benchmark
+
+The measured machine was a MacBook Air (Mac14,2), Apple M2, 8 CPU cores, 24 GB memory, macOS 15.0.1, arm64. Compiler: AppleClang 16.0.0. The build was CMake `Release`. This machine's Command Line Tools required the installed SDK header override:
+
+```sh
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX15.0.sdk
+CPLUS_INCLUDE_PATH=/Library/Developer/CommandLineTools/SDKs/MacOSX15.0.sdk/usr/include/c++/v1 cmake --build build-release
+python3 scripts/benchmark_control.py ./build-release/controlled_two_link
+```
+
+The script runs the controlled RK4 CLI with the tight-limit model and gains above for 20,000 steps at `dt=0.001 s`, writing CSV to `/dev/null`. It performs two warmups and times nine complete processes with `time.perf_counter_ns`; the reported statistic is the median wall time. One measured run returned **0.176795625 s median** (8.83978125 µs/step), with minimum **0.173744334 s** and maximum **0.528584583 s**. The large maximum illustrates local scheduling variability. This is end-to-end process and CSV-formatting time on this particular laptop and workload; it is not isolated integrator throughput, a GPU comparison, or a universal performance claim.
