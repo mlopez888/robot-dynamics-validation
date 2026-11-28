@@ -6,4 +6,41 @@ The split is fixed before fitting: `shoulder_release` and `opposed_velocity` are
 
 Each motion has a separate UTF-8 CSV with exactly `time_s,q1_rad,q2_rad,w1_rad_s,w2_rad_s`, including the initial row. Time is in seconds, angles in radians, speeds in radians/second. Samples are every `0.05 s` from `0` through `1.5 s` inclusive. Reference generation uses RK4 at `0.001 s`; C++ predictions use RK4 at `0.005 s` and are sampled at the observation times. Initial conditions and non-damping physical parameters come from the manifest, not from the CSV.
 
-The fit minimizes mean squared scaled state residual over **training** motions and noninitial samples: angle residuals are in rad; velocity residuals are multiplied by `0.1 s` to give rad-equivalent scale. Equal weight is given to all four components and all samples. The reported angle RMSE is in rad and speed RMSE is in rad/s, without this weighting. Bounded deterministic coordinate minimization uses golden-section line searches for each coefficient, starting from `(0.25,0.25)` and alternating coordinates for a fixed number of sweeps. No random seed is needed.
+The fit minimizes mean squared scaled state residual over **training** motions and noninitial samples: angle residuals are in rad; velocity residuals are multiplied by `0.1 s` to give rad-equivalent scale. Equal weight is given to all four components and all samples. The reported angle RMSE is in rad and speed RMSE is in rad/s, without this weighting. Bounded deterministic coordinate minimization uses 32-step golden-section line searches for each coefficient, starting from `(0.25,0.25)` and alternating coordinates for six sweeps. A bounded finite-difference Newton refinement (step `0.0001 kg·m²/s`, at most 12 iterations with backtracking) follows. Every candidate is scored on training only. No random seed is needed.
+
+## Reproduce
+
+From the repository root, after building the C++ CLI:
+
+```sh
+python3 scripts/generate_calibration_data.py --check
+python3 scripts/fit_damping.py ./build-review/two_link
+python3 scripts/damping_sensitivity.py ./build-review/two_link
+ctest --test-dir build-review --output-on-failure
+```
+
+To regenerate the committed synthetic files, omit `--check`. The generator writes four CSV files using the manifest and Python reference. `--check` compares them byte for byte. The fit script prints JSON to standard output; the sensitivity script prints comma-separated records. Both exit nonzero if a required check fails. CTest runs recovery, bounds, malformed-data, split-isolation, data-reproduction, and sensitivity checks. The C++ APIs and model are unchanged.
+
+## Measured synthetic results
+
+On the frozen training split, the fitted coefficients were `b1=0.1199991227190017 kg·m²/s` and `b2=0.06000011016232086 kg·m²/s`, versus synthetic truth `0.12` and `0.06`. The respective absolute parameter errors were about `8.77e-7` and `1.10e-7 kg·m²/s`.
+
+| Metric | Training | Held out |
+| --- | ---: | ---: |
+| Angle RMSE (rad) | 1.2396329797581952e-7 | 1.2927968564175398e-7 |
+| Angular-velocity RMSE (rad/s) | 5.234910632074608e-7 | 6.228141235371774e-7 |
+
+The training objective was `9.053664088811298e-15 rad²`. Held-out errors were computed **after** parameter selection. They are predictive checks on different synthetic initial motions from the same fixed physical model and damping truth; they are not evidence of accuracy on measured hardware or misspecified physics.
+
+## Sensitivity and identifiability
+
+At the true pair, the training objective was `9.668635455318e-17 rad²`. Holding one parameter fixed and moving the other by `±0.02 kg·m²/s` gave:
+
+| Perturbation | Training objective (rad²) |
+| --- | ---: |
+| `b1=0.10` | 4.395721673195e-6 |
+| `b1=0.14` | 4.278695593286e-6 |
+| `b2=0.04` | 7.694766707014e-4 |
+| `b2=0.08` | 4.985246630912e-4 |
+
+For these motions, the objective changes less under the same `b1` perturbation than under a `b2` perturbation, so `b1` is locally less sensitive. At the downward rest equilibrium, all velocities and damping torques are zero. The objective was exactly zero for `(b1,b2)=(0,0)`, `(0.12,0.06)`, and `(0.5,0.5)`: damping is unidentifiable from that motion. This is a structural limitation, not an optimizer failure.
