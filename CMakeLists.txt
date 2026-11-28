@@ -24,3 +24,4 @@ add_test(NAME two_link_reference_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURR
 add_test(NAME two_link_independent_validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/validate_two_link.py $<TARGET_FILE:two_link>)
 add_test(NAME calibration_checks COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_calibration.py $<TARGET_FILE:two_link>)
 add_test(NAME calibration_data_reproducible COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_calibration_data.py --check)
+add_test(NAME damping_sensitivity COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/damping_sensitivity.py $<TARGET_FILE:two_link>)
