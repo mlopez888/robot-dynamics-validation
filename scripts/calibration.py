@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
+import subprocess
 
 HEADER = ["time_s", "q1_rad", "q2_rad", "w1_rad_s", "w2_rad_s"]
 PHYSICAL = ("m1", "m2", "l1", "l2", "r1", "r2", "i1", "i2", "g")
@@ -85,3 +86,54 @@ def load_split(manifest, split, root=ROOT):
     return tuple(load_motion(Path(root) / split / (name + ".csv"), name, split,
                              initial, manifest)
                  for name, initial in manifest[split].items())
+
+
+def predict(executable, manifest, motion, b1, b2):
+    lo, hi = manifest["bounds"]["lower"], manifest["bounds"]["upper"]
+    if not all(math.isfinite(x) and lo <= x <= hi for x in (b1, b2)):
+        raise ValueError("damping outside fitted bounds")
+    duration = manifest["duration_s"]
+    dt = manifest["prediction_dt_s"]
+    count = round(duration / dt)
+    stride = round(manifest["observation_dt_s"] / dt)
+    if abs(count*dt-duration) > 1e-12 or abs(stride*dt-manifest["observation_dt_s"]) > 1e-12:
+        raise ValueError("prediction grid does not align with observations")
+    params = [manifest["physical"][key] for key in PHYSICAL]
+    args = [str(executable), "rk4", *(str(x) for x in (*params, b1, b2,
+            *motion.initial, dt, count))]
+    result = subprocess.run(args, capture_output=True, text=True, check=True)
+    reader = csv.DictReader(result.stdout.splitlines())
+    if reader.fieldnames != HEADER:
+        raise ValueError("unexpected C++ CSV header")
+    rows = []
+    for record in reader:
+        if None in record or any(v is None for v in record.values()):
+            raise ValueError("malformed C++ CSV row")
+        rows.append(tuple(finite_number(record[key], key) for key in HEADER))
+    if len(rows) != count+1:
+        raise ValueError("wrong C++ trajectory length")
+    selected = tuple(rows[::stride])
+    if len(selected) != len(motion.rows):
+        raise ValueError("prediction/observation length mismatch")
+    for prediction, observation in zip(selected, motion.rows):
+        if abs(prediction[0]-observation[0]) > 1e-12:
+            raise ValueError("prediction/observation time mismatch")
+    return selected
+
+
+def residuals(predicted, observed):
+    if len(predicted) != len(observed):
+        raise ValueError("residual length mismatch")
+    return tuple(tuple(a-b for a,b in zip(p[1:],o[1:]))
+                 for p,o in zip(predicted[1:],observed[1:]))
+
+
+def metrics(executable, manifest, motions, b1, b2):
+    values = [row for motion in motions
+              for row in residuals(predict(executable,manifest,motion,b1,b2),motion.rows)]
+    if not values:
+        raise ValueError("no residuals")
+    angle = [x for row in values for x in row[:2]]
+    speed = [x for row in values for x in row[2:]]
+    return (math.sqrt(sum(x*x for x in angle)/len(angle)),
+            math.sqrt(sum(x*x for x in speed)/len(speed)))
