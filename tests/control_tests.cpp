@@ -23,6 +23,15 @@ int main() {
     near(positive.tau1_nm,3,"positive shoulder direction");
     const auto clipped=rdvl::pd_torque(gains,{-10,10,-10,10},at0);
     near(clipped.tau1_nm,5,"upper saturation"); near(clipped.tau2_nm,-4,"lower saturation");
+    const rdvl::TwoLinkParameters model{1,1,1,1,.5,.5,1./12,1./12,0,0,0};
+    const rdvl::TwoLinkState rest{0,0,0,0};
+    const auto applied=rdvl::controlled_acceleration(model,rest,{1,0});
+    // At aligned pose M=[[8/3,5/6],[5/6,1/3]], so M^-1*[1,0]=[12/7,-30/7].
+    near(applied.a1_rad_s2,12./7,"controlled shoulder acceleration");
+    near(applied.a2_rad_s2,-30./7,"coupled elbow acceleration");
+    const auto free=rdvl::controlled_acceleration(model,rest,{0,0});
+    near(free.a1_rad_s2,0,"zero torque shoulder acceleration");
+    near(free.a2_rad_s2,0,"zero torque elbow acceleration");
     std::cout << "control_tests passed\n";
   } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

@@ -44,4 +44,19 @@ AppliedTorque pd_torque(const PDGains& g, const TwoLinkState& s, const Reference
   return {std::clamp(raw1,-g.limit1_nm,g.limit1_nm),
           std::clamp(raw2,-g.limit2_nm,g.limit2_nm)};
 }
+TwoLinkAcceleration controlled_acceleration(const TwoLinkParameters& p,
+                                            const TwoLinkState& s,
+                                            const AppliedTorque& torque) {
+  finite({torque.tau1_nm,torque.tau2_nm});
+  const auto t = two_link_terms(p,s);
+  const double determinant = t.m11*t.m22-t.m12*t.m12;
+  if (!std::isfinite(determinant) || determinant <= 0)
+    throw std::invalid_argument("singular controlled mass matrix");
+  const double f1 = torque.tau1_nm-t.c1-t.g1-t.d1;
+  const double f2 = torque.tau2_nm-t.c2-t.g2-t.d2;
+  const TwoLinkAcceleration a{(t.m22*f1-t.m12*f2)/determinant,
+                              (t.m11*f2-t.m12*f1)/determinant};
+  finite({a.a1_rad_s2,a.a2_rad_s2});
+  return a;
+}
 }
