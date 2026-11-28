@@ -183,9 +183,9 @@ def fit(executable, manifest, training):
         b2 = golden_minimum(lambda v: training_objective(executable,manifest,training,b1,v),lower,upper)
     # Refine the correlated two-parameter valley using a bounded, deterministic
     # finite-difference Newton step. Every candidate is scored on training only.
-    h = 0.001
+    h = 0.0001
     objective = lambda x,y: training_objective(executable,manifest,training,x,y)
-    for _ in range(5):
+    for _ in range(12):
         if not (lower+h <= b1 <= upper-h and lower+h <= b2 <= upper-h):
             break
         f = objective(b1,b2)

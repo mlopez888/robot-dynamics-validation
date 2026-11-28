@@ -18,9 +18,9 @@ class CalibrationTests(unittest.TestCase):
 
     def test_synthetic_recovery_and_split(self):
         b1,b2,objective = fit(self.exe,self.manifest,self.training)
-        self.assertLess(abs(b1-0.12), 5e-4)
-        self.assertLess(abs(b2-0.06), 5e-4)
-        self.assertLess(objective, 1e-9)
+        self.assertLess(abs(b1-0.12), 1e-4)
+        self.assertLess(abs(b2-0.06), 1e-4)
+        self.assertLess(objective, 1e-12)
         with self.assertRaises(ValueError):
             fit(self.exe,self.manifest,self.training+self.held_out)
         with self.assertRaises(ValueError):
