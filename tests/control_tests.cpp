@@ -51,6 +51,13 @@ int main() {
     const auto rk=rdvl::controlled_step(model,gains,target,rest,0,.01,rdvl::Integrator::RK4);
     if (!(rk.q1_rad > 0 && rk.q1_rad < euler.q1_rad))
       throw std::runtime_error("RK4 stage control behavior");
+    const rdvl::PDGains tight{100,100,0,0,.5,.25};
+    const rdvl::SineReference far{1,-1,0,0,0};
+    const auto bounded=rdvl::controlled_step(model,tight,far,rest,0,.01,
+                                              rdvl::Integrator::SemiImplicitEuler);
+    const auto expected=rdvl::controlled_acceleration(model,rest,{.5,-.25});
+    near(bounded.w1_rad_s,.01*expected.a1_rad_s2,"bounded shoulder update");
+    near(bounded.w2_rad_s,.01*expected.a2_rad_s2,"bounded elbow update");
     const auto unwrap=rdvl::pd_torque({1,0,0,0,100,0},{7,0,0,0},{0,0,0,0});
     near(unwrap.tau1_nm,-7,"continuous unwrapped error");
     const rdvl::SineReference moving{0,0,.1,0,2};
