@@ -1,4 +1,5 @@
 import pathlib
+import json
 import sys
 import tempfile
 import unittest
@@ -48,6 +49,22 @@ class CalibrationTests(unittest.TestCase):
                 path.write_text(content)
                 with self.assertRaises(ValueError):
                     load_motion(path,motion.name,"training",motion.initial,self.manifest)
+
+    def test_invalid_manifest_rejected(self):
+        source = json.loads((ROOT / "manifest.json").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "manifest.json"
+            for key,value in (("m1",0),("r2",2),("i1",-1)):
+                modified = json.loads(json.dumps(source))
+                modified["physical"][key] = value
+                path.write_text(json.dumps(modified))
+                with self.assertRaises(ValueError):
+                    load_manifest(path)
+            modified = json.loads(json.dumps(source))
+            modified["prediction_dt_s"] = 0.007
+            path.write_text(json.dumps(modified))
+            with self.assertRaises(ValueError):
+                load_manifest(path)
 
 
 if __name__ == "__main__":

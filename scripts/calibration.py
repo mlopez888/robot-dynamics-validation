@@ -37,6 +37,13 @@ def load_manifest(path=ROOT / "manifest.json"):
         raise ValueError("invalid damping or bounds fields")
     for field in PHYSICAL:
         data["physical"][field] = finite_number(data["physical"][field], field)
+    p = data["physical"]
+    if (min(p["m1"],p["m2"],p["l1"],p["l2"]) <= 0 or
+        min(p["r1"],p["r2"],p["i1"],p["i2"],p["g"]) < 0 or
+        p["r1"] > p["l1"] or p["r2"] > p["l2"] or
+        p["i1"]+p["m1"]*p["r1"]**2 <= 0 or
+        p["i2"]+p["m2"]*p["r2"]**2 <= 0):
+        raise ValueError("invalid fixed physical parameters")
     for field in ("b1", "b2"):
         data["truth"][field] = finite_number(data["truth"][field], field)
     lo, hi = (finite_number(data["bounds"][x], x) for x in ("lower", "upper"))
@@ -56,6 +63,12 @@ def load_manifest(path=ROOT / "manifest.json"):
     count = round(data["duration_s"] / data["observation_dt_s"])
     if abs(count * data["observation_dt_s"] - data["duration_s"]) > 1e-12:
         raise ValueError("observation times do not divide duration")
+    for finer in ("reference_dt_s","prediction_dt_s"):
+        steps = round(data["duration_s"] / data[finer])
+        stride = round(data["observation_dt_s"] / data[finer])
+        if (abs(steps*data[finer]-data["duration_s"]) > 1e-12 or
+            abs(stride*data[finer]-data["observation_dt_s"]) > 1e-12):
+            raise ValueError(f"{finer} does not align with observations")
     return data
 
 
