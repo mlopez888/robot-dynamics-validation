@@ -9,7 +9,7 @@ Units are SI: masses kg, lengths and COM offsets m, inertias kg·m², gravity ma
 The unforced equation is `M(q) q_ddot + C(q,w) + G(q) + D(w) = 0`. Define `h=m2*l1*r2*sin(q2)` and `k=m2*l1*r2*cos(q2)`. The symmetric mass matrix is:
 
 ```text
-M11 = I1+I2+m1*r1²+m2*(l1²+r2²+2*k/m2)
+M11 = I1+I2+m1*r1²+m2*(l1²+r2²)+2*k
 M12 = I2+m2*r2²+k
 M22 = I2+m2*r2²
 ```
@@ -26,3 +26,9 @@ D1 = b1*w1                   D2 = b2*w2
 Thus `q_ddot = M⁻¹[-C-G-D]`; `two_link_terms` exposes each term and `two_link_acceleration` solves the 2×2 system. Semi-implicit Euler updates both velocities with old-state acceleration, then updates both angles using the new velocities. Classical RK4 integrates the coupled four-component state `(q1,q2,w1,w2)` with four stages. Both use fixed time steps.
 
 The separate API is in `include/rdvl/two_link.hpp`: `TwoLinkParameters`, `TwoLinkState`, `TwoLinkTerms`, `TwoLinkAcceleration`, `two_link_terms`, `two_link_acceleration`, and `two_link_step`. The existing single-link types and functions are unchanged. Invalid inputs, an unknown integrator, a nonpositive step, or a numerically singular/nonfinite solve raise `std::invalid_argument`.
+
+CLI: `two_link euler|rk4 m1_kg m2_kg l1_m l2_m r1_m r2_m I1_kg_m2 I2_kg_m2 g_m_s2 b1_kg_m2_s b2_kg_m2_s q1_rad q2_rad w1_rad_s w2_rad_s dt_s steps`. `steps` is an integer from 0 to 10,000,000 inclusive. Standard output is deterministic CSV with `time_s,q1_rad,q2_rad,w1_rad_s,w2_rad_s`, including the initial state at `t=0` and then one row per step. Values use 17 significant digits. Invalid input writes an error to standard error and exits with code 2. The CLI does not wrap angles. For a one-second, 100-step trajectory:
+
+```sh
+./build/two_link rk4 1 1 1 1 0.5 0.5 0.08333333333333333 0.08333333333333333 9.81 0.02 0.02 0.3 -0.2 0 0 0.01 100 > two_link_trajectory.csv
+```
