@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "physical": {
+    "m1": 1.0, "m2": 0.8, "l1": 1.0, "l2": 0.8,
+    "r1": 0.5, "r2": 0.35, "i1": 0.08333333333333333,
+    "i2": 0.045, "g": 9.81
+  },
+  "truth": {"b1": 0.12, "b2": 0.06},
+  "bounds": {"lower": 0.0, "upper": 0.5},
+  "duration_s": 1.5,
+  "observation_dt_s": 0.05,
+  "reference_dt_s": 0.001,
+  "prediction_dt_s": 0.005,
+  "training": {
+    "shoulder_release": [0.7, -0.2, 0.0, 0.0],
+    "opposed_velocity": [-0.4, 0.6, 0.8, -0.9]
+  },
+  "held_out": {
+    "elbow_release": [0.1, 1.0, 0.0, 0.0],
+    "mixed_motion": [-0.8, -0.5, -0.5, 0.7]
+  }
+}

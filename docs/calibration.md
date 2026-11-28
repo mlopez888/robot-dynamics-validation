@@ -1,0 +1,9 @@
+# Milestone 4 calibration contract
+
+Only the relative-joint viscous coefficients `b1` and `b2` are fitted. Each has units kg·m²/s and a closed bound `0 <= b <= 0.5`. All other physical parameters and each motion's initial state are fixed to `data/calibration/manifest.json`. Angles are unwrapped, with the conventions in [two-link model](two-link-model.md). The observations are synthetic outputs of the independent Python mechanics reference, **not measured robot data**.
+
+The split is fixed before fitting: `shoulder_release` and `opposed_velocity` are training motions; `elbow_release` and `mixed_motion` are held out. The held-out CSV files may be used only after the optimizer has returned its parameters. No held-out error, state, or gradient enters the training objective or parameter selection.
+
+Each motion has a separate UTF-8 CSV with exactly `time_s,q1_rad,q2_rad,w1_rad_s,w2_rad_s`, including the initial row. Time is in seconds, angles in radians, speeds in radians/second. Samples are every `0.05 s` from `0` through `1.5 s` inclusive. Reference generation uses RK4 at `0.001 s`; C++ predictions use RK4 at `0.005 s` and are sampled at the observation times. Initial conditions and non-damping physical parameters come from the manifest, not from the CSV.
+
+The fit minimizes mean squared scaled state residual over **training** motions and noninitial samples: angle residuals are in rad; velocity residuals are multiplied by `0.1 s` to give rad-equivalent scale. Equal weight is given to all four components and all samples. The reported angle RMSE is in rad and speed RMSE is in rad/s, without this weighting. Bounded deterministic coordinate minimization uses golden-section line searches for each coefficient, starting from `(0.25,0.25)` and alternating coordinates for a fixed number of sweeps. No random seed is needed.
