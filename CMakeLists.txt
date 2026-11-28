@@ -36,4 +36,5 @@ add_test(NAME two_link_independent_validation COMMAND ${Python3_EXECUTABLE} ${CM
 add_test(NAME long_horizon_energy_test COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/long_horizon_energy_test.py $<TARGET_FILE:two_link>)
 add_test(NAME calibration_checks COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_calibration.py $<TARGET_FILE:two_link>)
 add_test(NAME calibration_data_reproducible COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_calibration_data.py --check)
+add_test(NAME calibration_data_check_tests COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_calibration_data_check.py)
 add_test(NAME damping_sensitivity COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/damping_sensitivity.py $<TARGET_FILE:two_link>)

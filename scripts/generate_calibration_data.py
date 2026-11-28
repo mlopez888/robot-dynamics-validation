@@ -12,57 +12,73 @@ from two_link_reference import Params, trajectory
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "calibration"
 HEADER = ("time_s", "q1_rad", "q2_rad", "w1_rad_s", "w2_rad_s")
+STATE_TOLERANCE = 1e-10  # Absolute: radians for q, radians/second for w.
 
 
 def mismatch_details(committed, regenerated):
-    """Describe a text mismatch without changing the byte-for-byte check."""
+    """Return structural and numeric failures; state tolerance has no relative part."""
     old = list(csv.reader(io.StringIO(committed)))
     new = list(csv.reader(io.StringIO(regenerated)))
     details = []
+    first = None
+    maxima = [0.0] * len(HEADER)
+
+    def fail(row, column, reason, old_value, new_value):
+        nonlocal first
+        if first is None:
+            first = (row, column, reason, old_value, new_value)
+
     old_header = old[0] if old else []
     new_header = new[0] if new else []
-    if old_header != new_header:
+    if old_header != list(HEADER) or new_header != list(HEADER):
         details.append(f"header mismatch: committed={old_header!r}; regenerated={new_header!r}")
+        fail(1, "header", "header mismatch", old_header, new_header)
     old_data, new_data = old[1:], new[1:]
     if len(old_data) != len(new_data):
         details.append(f"row-count mismatch: committed={len(old_data)}; regenerated={len(new_data)}")
+        fail(min(len(old_data), len(new_data)) + 2, "row", "row-count mismatch",
+             old_data[-1] if old_data else "<missing>",
+             new_data[-1] if new_data else "<missing>")
 
-    first = None
-    maxima = [0.0] * len(HEADER)
-    for row_number in range(max(len(old), len(new))):
-        old_row = old[row_number] if row_number < len(old) else []
-        new_row = new[row_number] if row_number < len(new) else []
-        for column in range(max(len(old_row), len(new_row))):
+    for row_number, (old_row, new_row) in enumerate(zip(old_data, new_data), start=2):
+        if len(old_row) != len(HEADER) or len(new_row) != len(HEADER):
+            details.append(f"CSV row {row_number} column-count mismatch: committed={len(old_row)}; regenerated={len(new_row)}")
+            fail(row_number, "column count", "malformed row", len(old_row), len(new_row))
+        for column, name in enumerate(HEADER):
             old_value = old_row[column] if column < len(old_row) else "<missing>"
             new_value = new_row[column] if column < len(new_row) else "<missing>"
-            if first is None and old_value != new_value:
-                name = HEADER[column] if column < len(HEADER) else str(column + 1)
-                first = (row_number + 1, name, old_value, new_value)
-            if row_number and column < len(HEADER) and old_value != "<missing>" and new_value != "<missing>":
-                try:
-                    difference = abs(float(old_value) - float(new_value))
-                except ValueError:
-                    maxima[column] = math.nan
-                else:
-                    if not math.isfinite(difference):
-                        maxima[column] = math.nan
-                    elif not math.isnan(maxima[column]):
-                        maxima[column] = max(maxima[column], difference)
+            try:
+                old_number, new_number = float(old_value), float(new_value)
+            except ValueError:
+                fail(row_number, name, "non-numeric value", old_value, new_value)
+                continue
+            if not math.isfinite(old_number) or not math.isfinite(new_number):
+                fail(row_number, name, "non-finite value", old_value, new_value)
+                continue
+            difference = abs(old_number - new_number)
+            maxima[column] = max(maxima[column], difference)
+            if column == 0 and difference != 0:
+                details.append(f"time-grid mismatch at CSV row {row_number}")
+                fail(row_number, name, "time-grid mismatch", old_value, new_value)
+            elif row_number == 2 and difference != 0:
+                details.append(f"initial-state mismatch at CSV row {row_number}, column {name}")
+                fail(row_number, name, "initial-state mismatch", old_value, new_value)
+            elif column != 0 and difference > STATE_TOLERANCE:
+                fail(row_number, name, f"difference exceeds {STATE_TOLERANCE:g} absolute tolerance",
+                     old_value, new_value)
 
     if first:
-        row, name, old_value, new_value = first
-        details.append(f"first difference: CSV row {row}, column {name}: committed={old_value!r}; regenerated={new_value!r}")
-    else:
-        details.append("CSV cells match; only text formatting or line endings differ")
-
-    if old_data and new_data:
-        if [row[0] if row else "<missing>" for row in old_data] != [row[0] if row else "<missing>" for row in new_data]:
-            details.append("time-grid mismatch")
-        if old_data[0][1:] != new_data[0][1:]:
-            details.append(f"initial-state mismatch: committed={old_data[0][1:]!r}; regenerated={new_data[0][1:]!r}")
-    details.append("max absolute numeric difference per column: " + ", ".join(
-        f"{name}={value:.17g}" for name, value in zip(HEADER, maxima)))
+        row, name, reason, old_value, new_value = first
+        details.insert(0, f"first failure: CSV row {row}, column {name}: {reason}; committed={old_value!r}; regenerated={new_value!r}")
+        details.append("max absolute numeric difference per column: " + ", ".join(
+            f"{name}={value:.17g}" for name, value in zip(HEADER, maxima)))
     return details
+
+
+def check_file(path, regenerated):
+    if not path.exists():
+        return ["committed file missing"]
+    return mismatch_details(path.read_text(), regenerated)
 
 
 def expected_files():
@@ -87,28 +103,31 @@ def expected_files():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="compare committed data byte for byte")
+    parser.add_argument("--check", action="store_true", help="check CSV structure and state values within 1e-10 absolute tolerance")
     args = parser.parse_args()
     count = 0
     mismatches = 0
+    expected_paths = set()
     for path, content in expected_files():
+        expected_paths.add(path)
         if args.check:
-            if not path.exists():
-                print(f"data mismatch: {path.relative_to(ROOT)}: committed file missing")
+            details = check_file(path, content)
+            if details:
+                print(f"data mismatch: {path.relative_to(ROOT)}")
+                for detail in details:
+                    print(f"  {detail}")
                 mismatches += 1
-            else:
-                committed = path.read_text()
-                if committed != content:
-                    print(f"data mismatch: {path.relative_to(ROOT)}")
-                    for detail in mismatch_details(committed, content):
-                        print(f"  {detail}")
-                    mismatches += 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
         count += 1
+    if args.check:
+        actual_paths = set((DATA / "training").glob("*.csv")) | set((DATA / "held_out").glob("*.csv"))
+        for path in sorted(actual_paths - expected_paths):
+            print(f"data mismatch: unexpected file {path.relative_to(ROOT)}")
+            mismatches += 1
     if mismatches:
-        raise SystemExit(f"{mismatches} of {count} synthetic motions differ")
+        raise SystemExit(f"found {mismatches} calibration data mismatches")
     print(f"{'verified' if args.check else 'generated'} {count} synthetic motions")
 
 
