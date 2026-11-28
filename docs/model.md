@@ -18,7 +18,7 @@ Semi-implicit Euler computes `omega[n+1] = omega[n] + dt * omega_dot(theta[n],om
 
 CLI: `single_link euler|rk4 mass_kg length_m gravity_m_s2 damping_kg_m2_s theta0_rad omega0_rad_s dt_s steps`. `steps` is a nonnegative integer at most 10,000,000. Standard output is CSV with `time_s,theta_rad,omega_rad_s`, including initial state at time zero and `steps` updates. Numbers use 17 significant digits. Bad input writes an error to standard error and exits with code 2. State is not angle wrapped.
 
-Library: `include/rdvl/single_link.hpp` exposes `rdvl::Parameters`, `rdvl::State`, `rdvl::Integrator`, `rdvl::acceleration`, and `rdvl::step`; invalid inputs throw `std::invalid_argument`. Milestone 2 should add a separate two-link state/parameter type while preserving this namespace and this single-link API for regression comparisons.
+Library: `include/rdvl/single_link.hpp` exposes `rdvl::Parameters`, `rdvl::State`, `rdvl::Integrator`, `rdvl::acceleration`, and `rdvl::step`; invalid inputs throw `std::invalid_argument`. Milestone 2 added separate two-link types while preserving this single-link API. See the [two-link model](two-link-model.md) and its [independent Milestone 3 validation](milestone3-validation.md).
 
 ## Validation plan
 

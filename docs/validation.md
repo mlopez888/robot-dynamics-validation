@@ -22,4 +22,4 @@ The local Command Line Tools installation requires `CPLUS_INCLUDE_PATH` because 
 | RK4 | 0.05 | 4.676154235285e-10 | 9.723235243485e-9 |
 | RK4 | 0.025 | 1.652074703711e-11 | 6.136351447063e-10 |
 
-The Euler angle error is nonmonotonic at two intermediate steps due to cancellation at this particular final time; angular-velocity error decreases at each refinement. The reference is linearized and therefore has a finite small-angle modeling error.
+The Euler angle error is nonmonotonic at two intermediate steps due to cancellation at this particular final time; angular-velocity error decreases at each refinement. The reference is linearized and therefore has a finite small-angle modeling error. The completed coupled model has separate [Milestone 2 documentation](two-link-model.md) and [Milestone 3 validation evidence](milestone3-validation.md); those studies do not change the scope of this historical single-link result.
