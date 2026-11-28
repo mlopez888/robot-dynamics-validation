@@ -1,4 +1,6 @@
 build/
+build-review/
 .repo/
 trajectory.csv
+two_link_trajectory.csv
 __pycache__/
