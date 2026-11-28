@@ -34,3 +34,20 @@ python3 scripts/benchmark_control.py ./build-release/controlled_two_link
 ```
 
 The script runs the controlled RK4 CLI with the tight-limit model and gains above for 20,000 steps at `dt=0.001 s`, writing CSV to `/dev/null`. It performs two warmups and times nine complete processes with `time.perf_counter_ns`; the reported statistic is the median wall time. One measured run returned **0.176795625 s median** (8.83978125 µs/step), with minimum **0.173744334 s** and maximum **0.528584583 s**. The large maximum illustrates local scheduling variability. This is end-to-end process and CSV-formatting time on this particular laptop and workload; it is not isolated integrator throughput, a GPU comparison, or a universal performance claim.
+
+A later repeat of the same command after final checks returned **0.1741 s median** (8.705 µs/step), minimum **0.172315083 s**, maximum **0.176122333 s**. The two medians are close, while the earlier isolated slow run shows why a single wall time is insufficient.
+
+## Final verification
+
+The final Release build used the commands above. `ctest --test-dir build-release --output-on-failure` passed **13/13** cases, including the earlier single-link and two-link tests, Milestone 3 independent validation, Milestone 4 recovery/data checks, and Milestone 5 control checks. The following standalone commands also completed successfully:
+
+```sh
+python3 scripts/validate_two_link.py ./build-release/two_link
+python3 scripts/generate_calibration_data.py --check
+python3 scripts/fit_damping.py ./build-release/two_link
+python3 scripts/damping_sensitivity.py ./build-release/two_link
+python3 scripts/control_experiments.py ./build-release/controlled_two_link
+python3 scripts/benchmark_control.py ./build-release/controlled_two_link
+```
+
+The Release calibration fit returned `b1=0.11999912271900111`, `b2=0.06000011016232093 kg·m²/s`, with held-out angle RMSE `1.2927968568597908e-7 rad` and speed RMSE `6.228141238314225e-7 rad/s`. Minor final-digit differences from the earlier [Milestone 4 report](calibration.md) reflect build-mode floating-point arithmetic; the physical conclusions are unchanged.
