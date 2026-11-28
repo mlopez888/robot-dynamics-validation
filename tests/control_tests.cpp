@@ -32,6 +32,20 @@ int main() {
     const auto free=rdvl::controlled_acceleration(model,rest,{0,0});
     near(free.a1_rad_s2,0,"zero torque shoulder acceleration");
     near(free.a2_rad_s2,0,"zero torque elbow acceleration");
+    const rdvl::SineReference constant{0,0,0,0,0};
+    for (auto method : {rdvl::Integrator::SemiImplicitEuler,rdvl::Integrator::RK4}) {
+      const auto still=rdvl::controlled_step(model,gains,constant,rest,0,.01,method);
+      near(still.q1_rad,0,"equilibrium q1"); near(still.q2_rad,0,"equilibrium q2");
+      near(still.w1_rad_s,0,"equilibrium w1"); near(still.w2_rad_s,0,"equilibrium w2");
+    }
+    const rdvl::SineReference target{.1,0,0,0,0};
+    const auto euler=rdvl::controlled_step(model,gains,target,rest,0,.01,rdvl::Integrator::SemiImplicitEuler);
+    near(euler.w1_rad_s,.01*12./7,"Euler controlled w1");
+    near(euler.w2_rad_s,-.01*30./7,"Euler controlled w2");
+    near(euler.q1_rad,.01*euler.w1_rad_s,"Euler controlled q1");
+    const auto rk=rdvl::controlled_step(model,gains,target,rest,0,.01,rdvl::Integrator::RK4);
+    if (!(rk.q1_rad > 0 && rk.q1_rad < euler.q1_rad))
+      throw std::runtime_error("RK4 stage control behavior");
     std::cout << "control_tests passed\n";
   } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }
