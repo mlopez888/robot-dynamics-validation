@@ -19,7 +19,7 @@ python3 scripts/damping_sensitivity.py ./build-review/two_link
 ctest --test-dir build-review --output-on-failure
 ```
 
-To regenerate the committed synthetic files, omit `--check`. The generator writes four CSV files using the manifest and Python reference. `--check` compares them byte for byte. The fit script prints JSON to standard output; the sensitivity script prints comma-separated records. Both exit nonzero if a required check fails. CTest runs recovery, bounds, malformed-data, split-isolation, data-reproduction, and sensitivity checks. The C++ APIs and model are unchanged.
+To regenerate the committed synthetic files, omit `--check`. The generator writes four CSV files using the manifest and Python reference. `--check` requires the expected files, headers, row counts, column order, finite numeric values, and exactly matching numeric time grid and initial states. It compares subsequent state values to the frozen CSVs with an absolute tolerance of `1e-10 rad` for angles and `1e-10 rad/s` for speeds, with no relative tolerance. The original Mac generation matched the committed files byte for byte; an Ubuntu run differed by at most `1.4568346529131304e-12 rad` in angles and `1.1996070803377279e-11 rad/s` in speeds while matching times exactly. The tolerance exceeds those observed platform differences and rejects state changes of `1e-7` in a focused test. The fit script prints JSON to standard output; the sensitivity script prints comma-separated records. Both exit nonzero if a required check fails. CTest runs recovery, bounds, malformed-data, split-isolation, data-reproduction, and sensitivity checks. The C++ APIs and model are unchanged.
 
 ## Measured synthetic results
 

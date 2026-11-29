@@ -14,6 +14,16 @@ A locally runnable C++17 simulation and validation project for planar robot dyna
 
 The [roadmap](docs/roadmap.md) records the scope and remaining limitations. The shoulder angle is absolute from downward; the elbow angle is relative to link 1. Both are continuous and unwrapped. The project uses fixed-step integration and SI units throughout.
 
+## Why trust the results?
+
+- The single-link solver is checked against a [small-angle analytical solution](docs/validation.md), including a time-step sweep.
+- The two-link solver is compared with a [separately implemented mechanics reference](docs/milestone3-validation.md), then checked for numerical refinement and energy behavior.
+- Damping is fitted only on frozen **synthetic training motions**; [separate held-out motions](docs/calibration.md) measure prediction error after fitting.
+- [Bounded control experiments](docs/control-results.md) report both tracking error and applied torque, so saturation is visible.
+- [Fixed-seed robustness tests](docs/robustness.md) exercise valid model ranges, boundary cases, and longer energy trajectories. The [Linux CI workflow](.github/workflows/ci.yml) runs the full test suite on pushes and pull requests. CPU wall-clock timing is reported separately and is not a CI pass/fail threshold.
+
+These checks cover finite parameter ranges and time horizons. There is no hardware validation, and the reported CPU measurements are specific to an Apple M2 laptop and the measured workload.
+
 ## Build and run
 
 Requires CMake 3.16+, a C++17 compiler, and Python 3. From the repository root:
