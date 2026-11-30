@@ -20,6 +20,10 @@ A locally runnable C++17 simulation and validation project for planar robot dyna
 
 A 1.5-second **synthetic** shoulder-release motion from the frozen training data. `q1` is the absolute shoulder angle and `q2` is the relative elbow angle; both are continuous and unwrapped. Rebuild this figure from the committed CSV with `python3 scripts/render_shoulder_release.py`.
 
+![Simulated controlled tracking at generous and tight joint torque limits, showing target and actual shoulder and elbow angles over two seconds](docs/figures/controlled-tracking.svg)
+
+The **simulated** bounded PD runs compare target (dashed) and actual (solid) joint angles. The panels show each joint's torque limit and the overall angle RMSE. Rebuild the figure with `python3 scripts/render_validation_figures.py` after building the CLIs; the [control results](docs/control-results.md) give the exact experiment and metric definition.
+
 The [roadmap](docs/roadmap.md) records the scope and remaining limitations. The shoulder angle is absolute from downward; the elbow angle is relative to link 1. Both are continuous and unwrapped. The project uses fixed-step integration and SI units throughout.
 
 ## Why trust the results?

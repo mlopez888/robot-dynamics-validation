@@ -4,6 +4,8 @@ Two rigid planar links rotate about a fixed shoulder and an elbow. Link lengths 
 
 `q1` is the **absolute** counterclockwise angle of link 1 from vertically downward, matching the single-link convention. `q2` is the **relative** counterclockwise angle from link 1 to link 2, so link 2's absolute angle is `q1+q2`. Both angles remain unwrapped. `w1=dq1/dt` and `w2=dq2/dt`. With horizontal `x` to the right and vertical `y` upward, the centers of mass are `(r1 sin q1,-r1 cos q1)` and `(l1 sin q1+r2 sin(q1+q2),-l1 cos q1-r2 cos(q1+q2))`.
 
+![Two-link coordinate schematic with q1 measured counterclockwise from down and q2 relative to link 1](figures/two-link-coordinates.svg)
+
 Units are SI: masses kg, lengths and COM offsets m, inertias kg·m², gravity magnitude m/s², angles rad, angular velocities rad/s, damping coefficients `b1,b2` kg·m²/s, and time step s. `m1,m2,l1,l2,dt` must be positive; `0<=r1<=l1`, `0<=r2<=l2`; `I1,I2,g,b1,b2` must be nonnegative. All values must be finite. To ensure a nonsingular mass matrix at every pose, `I1+m1*r1²>0` and `I2+m2*r2²>0`. Extremely scaled finite inputs can still make the floating-point matrix singular and are rejected at evaluation.
 
 The unforced equation is `M(q) q_ddot + C(q,w) + G(q) + D(w) = 0`. Define `h=m2*l1*r2*sin(q2)` and `k=m2*l1*r2*cos(q2)`. The symmetric mass matrix is:
