@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" role="img" aria-labelledby="title desc">
+<title id="title">Two-link shoulder-release trajectory</title>
+<desc id="desc">Synthetic, unwrapped joint angles q1 and q2 over 1.5 seconds. q1 is absolute from downward; q2 is relative to link 1.</desc>
+<rect width="100%" height="100%" fill="#0b1220"/>
+<text x="86" y="39" fill="#f4f7fb" font-family="sans-serif" font-size="23" font-weight="700">Two-link shoulder release</text>
+<text x="86" y="62" fill="#a8b8ce" font-family="sans-serif" font-size="13">Synthetic observation · continuous joint angles · 1.5 s</text>
+<line x1="86" y1="373.00" x2="892" y2="373.00" stroke="#26354c"/>
+<text x="73" y="377.00" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">-0.60</text>
+<line x1="86" y1="326.17" x2="892" y2="326.17" stroke="#26354c"/>
+<text x="73" y="330.17" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">-0.37</text>
+<line x1="86" y1="279.33" x2="892" y2="279.33" stroke="#26354c"/>
+<text x="73" y="283.33" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">-0.13</text>
+<line x1="86" y1="232.50" x2="892" y2="232.50" stroke="#26354c"/>
+<text x="73" y="236.50" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.10</text>
+<line x1="86" y1="185.67" x2="892" y2="185.67" stroke="#26354c"/>
+<text x="73" y="189.67" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.33</text>
+<line x1="86" y1="138.83" x2="892" y2="138.83" stroke="#26354c"/>
+<text x="73" y="142.83" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.57</text>
+<line x1="86" y1="92.00" x2="892" y2="92.00" stroke="#26354c"/>
+<text x="73" y="96.00" text-anchor="end" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.80</text>
+<line x1="86.00" y1="92" x2="86.00" y2="373" stroke="#26354c"/>
+<text x="86.00" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.00</text>
+<line x1="220.33" y1="92" x2="220.33" y2="373" stroke="#26354c"/>
+<text x="220.33" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.25</text>
+<line x1="354.67" y1="92" x2="354.67" y2="373" stroke="#26354c"/>
+<text x="354.67" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.50</text>
+<line x1="489.00" y1="92" x2="489.00" y2="373" stroke="#26354c"/>
+<text x="489.00" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">0.75</text>
+<line x1="623.33" y1="92" x2="623.33" y2="373" stroke="#26354c"/>
+<text x="623.33" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">1.00</text>
+<line x1="757.67" y1="92" x2="757.67" y2="373" stroke="#26354c"/>
+<text x="757.67" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">1.25</text>
+<line x1="892.00" y1="92" x2="892.00" y2="373" stroke="#26354c"/>
+<text x="892.00" y="395" text-anchor="middle" fill="#a8b8ce" font-family="sans-serif" font-size="12">1.50</text>
+<line x1="86" y1="92" x2="86" y2="373" stroke="#8293a9"/>
+<line x1="86" y1="373" x2="892" y2="373" stroke="#8293a9"/>
+<polyline fill="none" stroke="#5fe1db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="86.00,112.07 112.87,114.39 139.73,121.13 166.60,131.84 193.47,145.75 220.33,161.87 247.20,179.21 274.07,196.86 300.93,214.12 327.80,230.36 354.67,245.08 381.53,258.05 408.40,269.52 435.27,280.26 462.13,291.14 489.00,302.59 515.87,314.48 542.73,326.39 569.60,337.74 596.47,348.01 623.33,356.69 650.20,363.36 677.07,367.68 703.93,369.37 730.80,368.30 757.67,364.41 784.53,357.79 811.40,348.63 838.27,337.22 865.13,323.93 892.00,309.20"/>
+<polyline fill="none" stroke="#ffb57a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="86.00,292.71 112.87,288.30 139.73,275.77 166.60,256.81 193.47,234.09 220.33,211.15 247.20,191.59 274.07,178.31 300.93,173.20 327.80,177.33 354.67,190.87 381.53,212.86 408.40,240.59 435.27,269.69 462.13,295.60 489.00,315.34 515.87,327.93 542.73,333.75 569.60,333.81 596.47,329.43 623.33,322.02 650.20,312.98 677.07,303.56 703.93,294.80 730.80,287.42 757.67,281.83 784.53,278.09 811.40,275.98 838.27,275.01 865.13,274.52 892.00,273.76"/>
+<line x1="685" y1="47" x2="712" y2="47" stroke="#5fe1db" stroke-width="3"/>
+<text x="720" y="51" fill="#f4f7fb" font-family="sans-serif" font-size="13">q1 · shoulder</text>
+<line x1="685" y1="70" x2="712" y2="70" stroke="#ffb57a" stroke-width="3"/>
+<text x="720" y="74" fill="#f4f7fb" font-family="sans-serif" font-size="13">q2 · elbow</text>
+<text x="489.00" y="425" text-anchor="middle" fill="#ced9e6" font-family="sans-serif" font-size="14">Time (s)</text>
+<text x="22" y="237" transform="rotate(-90 22 237)" text-anchor="middle" fill="#ced9e6" font-family="sans-serif" font-size="14">Angle (rad)</text>
+</svg>
