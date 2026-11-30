@@ -41,6 +41,10 @@ The automated pass limits for these cases are `0.06 rad` and `0.2 rad/s` for Eul
 
 ## Time-step refinement
 
+![Log-scale final angle errors for Euler and RK4 versus time step in the specified one-second coupled motion](figures/two-link-convergence.svg)
+
+Regenerate this chart from the same C++ runs and independent Python reference used below with `python3 scripts/render_validation_figures.py` after building the CLIs.
+
 For the coupled case, the script compares C++ final state at `T=1 s` with the Python RK4 final state at `dt=0.00025 s`. The table reports the maximum absolute error across the two angle components and across the two angular-velocity components separately. It does not compare Euler and RK4 to their own same-step implementation.
 
 | Method | `dt` (s) | Final angle error (rad) | Final speed error (rad/s) |
