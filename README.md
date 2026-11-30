@@ -4,6 +4,8 @@
 
 A locally runnable C++17 simulation and validation project for planar robot dynamics. It progresses from a point-mass pendulum to a coupled rigid-body two-link arm, checks the dynamics against a separately constructed Python mechanics reference, fits viscous damping on synthetic training motions, and evaluates bounded PD tracking. It runs on an Apple Silicon laptop without a GPU or third-party Python packages.
 
+I built this project to practice a part of robotics software that is easy to overlook: checking whether a simulation is actually behaving as its equations predict. I started with a pendulum I could validate analytically, then added coupled dynamics, parameter fitting, and bounded control. One useful surprise was that synthetic calibration CSVs differed in their last few digits between macOS and Linux; diagnosing that CI failure helped me define a check that preserves the important data guarantees without requiring identical floating point output.
+
 ## What is implemented
 
 | Milestone | Deliverable | Evidence |
